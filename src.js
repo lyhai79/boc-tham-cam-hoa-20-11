@@ -130,9 +130,50 @@ async function loginAdmin() {
     return message("Tài khoản này chưa được cấp quyền quản trị.", "error");
   }
   isAdmin = true;
+  await loadEventContent();
   $("admin-login").classList.add("hidden");
   $("admin-controls").classList.remove("hidden");
   message("Đăng nhập quản trị thành công.", "success");
+}
+async function loadEventContent() {
+  const { data, error } = await supabase
+    .from("app_settings")
+    .select("school_name,event_title,welcome_text,event_date,draw_title,draw_note")
+    .eq("id", 1)
+    .single();
+
+  if (error) {
+    message("Không tải được nội dung hội thi: " + error.message, "error");
+    return;
+  }
+
+  $("edit-school-name").value = data.school_name || "";
+  $("edit-event-title").value = data.event_title || "";
+  $("edit-welcome-text").value = data.welcome_text || "";
+  $("edit-event-date").value = data.event_date || "";
+  $("edit-draw-title").value = data.draw_title || "";
+  $("edit-draw-note").value = data.draw_note || "";
+}
+
+async function saveEventContent() {
+  if (!isAdmin) {
+    return message("Vui lòng đăng nhập quản trị.", "error");
+  }
+
+  const { error } = await supabase.rpc("admin_update_event_content", {
+    p_school_name: $("edit-school-name").value.trim(),
+    p_event_title: $("edit-event-title").value.trim(),
+    p_welcome_text: $("edit-welcome-text").value.trim(),
+    p_event_date: $("edit-event-date").value.trim(),
+    p_draw_title: $("edit-draw-title").value.trim(),
+    p_draw_note: $("edit-draw-note").value.trim()
+  });
+
+  if (error) {
+    return message("Không lưu được nội dung: " + error.message, "error");
+  }
+
+  message("Đã lưu nội dung hội thi thành công!", "success");
 }
 async function setLock() {
   const next = !isLocked;
@@ -164,6 +205,7 @@ function exportCsv() {
 }
 
 $("draw-button").addEventListener("click", drawOnce);
+$("save-event-content").addEventListener("click", saveEventContent);
 $("admin-toggle").addEventListener("click", () => $("admin-box").classList.toggle("hidden"));
 $("login-button").addEventListener("click", loginAdmin);
 $("lock-button").addEventListener("click", setLock);
