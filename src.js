@@ -18,7 +18,10 @@ let draws = [];
 let isAdmin = false;
 let isLocked = false;
 let realtimeChannel = null;
-
+// Dữ liệu riêng của hội thi trò chơi dân gian 18/12
+let draws18 = [];
+let isLocked18 = true;
+let isAdmin18 = false;
 function message(text, kind = "") {
   $("message").textContent = text;
   $("message").className = `message ${kind}`;
@@ -180,13 +183,14 @@ async function saveEventContent() {
   }
 
   message("Đã lưu nội dung hội thi thành công!", "success");
-   $("#hero-school-name").textContent = $("#edit-school-name").value.trim();
-  $("#hero-event-title").textContent = $("#edit-event-title").value.trim();
-  $("#hero-welcome-text").textContent = $("#edit-welcome-text").value.trim();
-  $("#hero-event-date").textContent = $("#edit-event-date").value.trim();
-  $("#hero-draw-title").textContent = $("#edit-draw-title").value.trim();
-  $("#hero-draw-note").textContent = $("#edit-draw-note").value.trim();
+ $("hero-school-name").textContent = $("edit-school-name").value.trim();
+$("hero-event-title").textContent = $("edit-event-title").value.trim();
+$("hero-welcome-text").textContent = $("edit-welcome-text").value.trim();
+$("hero-event-date").textContent = $("edit-event-date").value.trim();
+$("hero-draw-title").textContent = $("edit-draw-title").value.trim();
+$("hero-draw-note").textContent = $("edit-draw-note").value.trim();
 }
+
 async function setLock() {
   const next = !isLocked;
   const {error} = await supabase.rpc("admin_set_lock", {p_locked: next});
@@ -194,6 +198,37 @@ async function setLock() {
   message(next ? "Đã khóa hệ thống bốc thăm." : "Đã mở khóa hệ thống.", "success");
   await loadState();
   $("lock-button").textContent = isLocked ? "Mở hệ thống bốc thăm" : "Khóa hệ thống bốc thăm";
+}
+// ===== KHÓA/MỞ BỐC THĂM HỘI THI 18/12 =====
+async function setLock18() {
+  if (!isAdmin) {
+    $("message-18").textContent =
+      "Vui lòng đăng nhập tài khoản quản trị tại hội thi 20/11 trước.";
+    return;
+  }
+
+  const next = !isLocked18;
+
+  const { error } = await supabase.rpc(
+    "admin_set_lock_2026_12_18",
+    { p_locked: next }
+  );
+
+  if (error) {
+    $("message-18").textContent =
+      "Không thể thay đổi trạng thái: " + error.message;
+    return;
+  }
+
+  await loadState18();
+
+  $("lock-button-18").textContent = isLocked18
+    ? "MỞ BỐC THĂM 18/12"
+    : "KHÓA BỐC THĂM 18/12";
+
+  $("message-18").textContent = isLocked18
+    ? "Đã khóa bốc thăm hội thi 18/12."
+    : "Đã mở bốc thăm hội thi 18/12.";
 }
 async function resetDraws() {
   const ok = confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ kết quả bốc thăm của 28 lớp? Thao tác này không thể hoàn tác.");
@@ -215,12 +250,290 @@ function exportCsv() {
   const a = document.createElement("a"); a.href = url; a.download = "ket-qua-boc-tham-cam-hoa-20-11.csv"; a.click();
   URL.revokeObjectURL(url);
 }
+// ===== XUẤT KẾT QUẢ HỘI THI TRÒ CHƠI DÂN GIAN 18/12 =====
+function exportCsv18() {
+  const sorted = [...draws18].sort((a, b) => {
+    if (Number(a.grade) !== Number(b.grade)) {
+      return Number(a.grade) - Number(b.grade);
+    }
+    return a.draw_number - b.draw_number;
+  });
 
+  const rows = [
+    ["Khối", "STT", "Lớp", "Trạng thái", "Thời điểm"],
+    ...sorted.map(d => [
+      d.grade,
+      String(d.draw_number).padStart(2, "0"),
+      d.class_name,
+      "Đã bốc thăm",
+      d.created_at
+        ? new Date(d.created_at).toLocaleString("vi-VN")
+        : ""
+    ])
+  ];
+
+  const csv = "\uFEFF" + rows
+    .map(r => r.map(v =>
+      `"${String(v).replaceAll('"', '""')}"`
+    ).join(","))
+    .join("\r\n");
+
+  const url = URL.createObjectURL(
+    new Blob([csv], { type: "text/csv;charset=utf-8" })
+  );
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "ket-qua-tro-choi-dan-gian-18-12.csv";
+  a.click();
+
+  URL.revokeObjectURL(url);
+}
+// ===== HIỂN THỊ KẾT QUẢ HỘI THI 18/12 =====
+function render18() {
+  const maxNumbers = { 6: 9, 7: 7, 8: 6, 9: 6 };
+
+  let html = "";
+
+  for (const grade of [6, 7, 8, 9]) {
+    const gradeDraws = draws18
+      .filter(d => Number(d.grade) === grade)
+      .sort((a, b) => a.draw_number - b.draw_number);
+
+    html += `
+      <div class="grade-results">
+        <h3>KẾT QUẢ KHỐI ${grade}
+          (${gradeDraws.length}/${maxNumbers[grade]} lớp)
+        </h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>STT</th>
+                <th>Lớp</th>
+                <th>Trạng thái</th>
+                <th>Thời điểm</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${gradeDraws.length
+                ? gradeDraws.map(d => `
+                  <tr>
+                    <td><b>${String(d.draw_number).padStart(2, "0")}</b></td>
+                    <td><b>${escapeHtml(d.class_name)}</b></td>
+                    <td><span class="status-done">Đã bốc thăm</span></td>
+                    <td>${d.created_at ? new Date(d.created_at).toLocaleString("vi-VN") : "—"}</td>
+                  </tr>
+                `).join("")
+                : `<tr><td colspan="4" class="empty">Khối ${grade} chưa có lớp bốc thăm.</td></tr>`
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    `;
+  }
+
+  $("results-18").innerHTML = html;
+
+  const grade = Number($("grade-select-18").value);
+  const classSelect = $("class-select-18");
+  const current = classSelect.value;
+classSelect.disabled = !grade;
+
+  if (grade) {
+    const used = new Set(
+      draws18
+        .filter(d => Number(d.grade) === grade)
+        .map(d => d.class_name)
+    );
+
+    const gradeClasses = classes.filter(
+      c => c.startsWith(String(grade))
+    );
+
+    classSelect.innerHTML =
+      '<option value="">-- Chọn lớp --</option>' +
+      gradeClasses.map(c =>
+        `<option value="${c}" ${used.has(c) ? "disabled" : ""}>
+          Lớp ${c}${used.has(c) ? " — đã bốc thăm" : ""}
+        </option>`
+      ).join("");
+
+    if (current && !used.has(current)) {
+      classSelect.value = current;
+    }
+  } else {
+    classSelect.innerHTML =
+      '<option value="">-- Chọn lớp --</option>';
+  }
+
+  const gradeCount = grade
+    ? draws18.filter(d => Number(d.grade) === grade).length
+    : 0;
+
+  const gradeFull = grade && gradeCount >= maxNumbers[grade];
+
+  $("draw-button-18").disabled =
+    isLocked18 || !grade || gradeFull || !classSelect.value;
+
+  $("draw-button-18").textContent = isLocked18
+    ? "HỆ THỐNG ĐANG KHÓA"
+    : gradeFull
+      ? `KHỐI ${grade} ĐÃ HOÀN THÀNH`
+      : "🎟 BỐC THĂM NGAY";
+
+  $("status-18").textContent = isLocked18
+    ? "Hệ thống đang khóa bốc thăm."
+    : "Hệ thống đang mở bốc thăm.";
+}
+
+// ===== TẢI DỮ LIỆU HỘI THI 18/12 =====
+async function loadState18() {
+  const [
+    { data: drawData, error: drawError },
+    { data: lockData, error: lockError }
+  ] = await Promise.all([
+    supabase.rpc("get_draws_2026_12_18"),
+    supabase.rpc("get_event_status_2026_12_18")
+  ]);
+
+  if (drawError) throw drawError;
+  if (lockError) throw lockError;
+
+  draws18 = drawData || [];
+  isLocked18 = lockData === true;
+
+  render18();
+} 
+
+// ===== CHỌN KHỐI VÀ CẬP NHẬT DANH SÁCH LỚP =====
+$("grade-select-18").addEventListener("change", () => {
+  $("class-select-18").value = "";
+  $("class-code-18").value = "";
+  $("result-card-18").classList.add("hidden");
+  $("message-18").textContent = "";
+  render18();
+});
+
+// ===== THỰC HIỆN BỐC THĂM HỘI THI 18/12 =====
+async function drawOnce18() {
+  const grade = Number($("grade-select-18").value);
+  const className = $("class-select-18").value;
+  const code = $("class-code-18").value.trim();
+
+  if (!grade) {
+    $("message-18").textContent = "Vui lòng chọn khối.";
+    return;
+  }
+
+  if (!className) {
+    $("message-18").textContent = "Vui lòng chọn lớp.";
+    return;
+  }
+
+  if (!code) {
+    $("message-18").textContent = "Vui lòng nhập mã bốc thăm của lớp.";
+    return;
+  }
+
+  if (isLocked18) {
+    $("message-18").textContent = "Hệ thống đang khóa bốc thăm.";
+    return;
+  }
+
+  if (draws18.some(d => d.class_name === className)) {
+    $("message-18").textContent = "Lớp này đã bốc thăm, không thể bốc lại.";
+    return;
+  }
+
+  $("draw-button-18").disabled = true;
+  $("draw-button-18").textContent = "ĐANG BỐC THĂM…";
+  $("message-18").textContent = "Hệ thống đang xác nhận và chọn số thứ tự...";
+
+  try {
+    const { data, error } = await supabase.rpc("draw_once_by_grade", {
+      p_class_name: className,
+      p_access_code: code
+    });
+
+    $("class-code-18").value = "";
+
+    if (error) throw error;
+
+    const result = Array.isArray(data) ? data[0] : data;
+
+    if (!result) {
+      throw new Error("Không nhận được kết quả bốc thăm.");
+    }
+
+    $("result-class-18").textContent = `LỚP ${result.class_name}`;
+    $("result-number-18").textContent =
+      `SỐ ${String(result.draw_number).padStart(2, "0")}`;
+
+    $("result-card-18").classList.remove("hidden");
+
+    $("message-18").textContent =
+      `Chúc mừng lớp ${result.class_name}! Kết quả đã được ghi nhận.`;
+
+    try {
+      await loadState18();
+    } catch (refreshError) {
+      $("message-18").textContent =
+        "Kết quả đã ghi nhận nhưng chưa tải được danh sách. Vui lòng tải lại trang.";
+    }
+
+  } catch (error) {
+    $("message-18").textContent =
+      error.message || "Không thể thực hiện bốc thăm. Vui lòng thử lại.";
+
+  } finally {
+    render18();
+  }
+}
+$("class-select-18").addEventListener("change", () => {
+  $("draw-button-18").disabled =
+    isLocked18 ||
+    !$("grade-select-18").value ||
+    !$("class-select-18").value;
+
+  $("result-card-18").classList.add("hidden");
+  $("message-18").textContent = "";
+});
+// ===== CHUYỂN ĐỔI GIỮA HAI HỘI THI =====
+function switchEvent(eventName) {
+  const oldHero = document.querySelector("#app > header.hero");
+  const oldMain = document.querySelector("#app > main.container");
+  const oldFooter = document.querySelector("#app > footer");
+  const newEvent = $("event-18-12-view");
+
+  const showNewEvent = eventName === "18-12";
+
+  oldHero.classList.toggle("hidden", showNewEvent);
+  oldMain.classList.toggle("hidden", showNewEvent);
+  oldFooter.classList.toggle("hidden", showNewEvent);
+  newEvent.classList.toggle("hidden", !showNewEvent);
+
+  $("event-20-11").classList.toggle("active", !showNewEvent);
+  $("event-18-12").classList.toggle("active", showNewEvent);
+}
+$("event-20-11").addEventListener("click", () => {
+  switchEvent("20-11");
+});
+
+$("event-18-12").addEventListener("click", () => {
+  switchEvent("18-12");
+});
+
+// Mặc định mở hội thi cắm hoa 20/11
+switchEvent("20-11");
 $("draw-button").addEventListener("click", drawOnce);
+$("draw-button-18").addEventListener("click", drawOnce18);
 $("save-event-content").addEventListener("click", saveEventContent);
 $("admin-toggle").addEventListener("click", () => $("admin-box").classList.toggle("hidden"));
 $("login-button").addEventListener("click", loginAdmin);
 $("lock-button").addEventListener("click", setLock);
+$("lock-button-18").addEventListener("click", setLock18);
 $("reset-button").addEventListener("click", resetDraws);
 $("logout-button").addEventListener("click", async () => {
   await supabase.auth.signOut();
@@ -230,12 +543,24 @@ $("logout-button").addEventListener("click", async () => {
   message("Đã đăng xuất.", "success");
 });
 $("export-button").addEventListener("click", exportCsv);
+$("export-button-18").addEventListener("click", exportCsv18);
 $("print-button").addEventListener("click", () => window.print());
-
+$("print-button-18").addEventListener("click", () => window.print());
 if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
   showSetupError("Ứng dụng chưa được kết nối Supabase. Quản trị viên cần cấu hình VITE_SUPABASE_URL và VITE_SUPABASE_ANON_KEY theo hướng dẫn trong README.");
 } else {
   supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-  loadState().then(subscribeRealtime).catch(err => showSetupError("Không tải được dữ liệu: " + err.message));
+
+loadState()
+  .then(subscribeRealtime)
+  .catch(err => {
+    showSetupError("Không tải được dữ liệu hội thi 20/11: " + err.message);
+  });
+
+loadState18().catch(err => {
+  $("message-18").textContent =
+    "Không tải được dữ liệu hội thi 18/12: " + err.message;
+});
+
   supabase.auth.onAuthStateChange(() => {});
 }
