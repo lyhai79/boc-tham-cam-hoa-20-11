@@ -121,3 +121,266 @@ footer{margin-top:30px;background:#4c3040;color:#fff;text-align:center;padding:2
     font-size: 34px;
   }
 }
+
+
+/* ===== GIAO DIỆN CHUYỂN ĐỔI HAI HỘI THI ===== */
+
+.hidden {
+  display: none !important;
+}
+
+.event-switch {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 18px 12px;
+  background: #fff8f5;
+}
+
+.event-switch-button {
+  padding: 12px 22px;
+  border: 2px solid #8b1e2d;
+  border-radius: 30px;
+  background: #ffffff;
+  color: #8b1e2d;
+  font-weight: 700;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.event-switch-button:hover,
+.event-switch-button.active {
+  background: #8b1e2d;
+  color: #ffffff;
+}
+
+#event-18-12-view {
+  min-height: 100vh;
+  background: #fffaf5;
+}
+
+#event-18-12-view .hero {
+  text-align: center;
+  padding: 45px 20px;
+  background: linear-gradient(135deg, #7b1424, #bd3542);
+  color: white;
+}
+
+#event-18-12-view .hero h1 {
+  font-size: clamp(25px, 4vw, 42px);
+  font-weight: 800;
+  margin: 18px 0;
+}
+
+#event-18-12-view .subtitle {
+  max-width: 800px;
+  margin: 0 auto;
+  line-height: 1.7;
+}
+
+#event-18-12-view .date {
+  font-size: 36px;
+  font-weight: 800;
+  margin: 18px 0;
+}
+
+#event-18-12-view .hero-rule {
+  width: 90px;
+  height: 3px;
+  background: #f5d58a;
+  margin: 20px auto;
+}
+
+#event-18-12-view .hero-note {
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+#event-18-12-view .container {
+  max-width: 1100px;
+  margin: 30px auto;
+  padding: 0 18px 40px;
+}
+
+#event-18-12-view .draw-panel,
+#event-18-12-view .results-panel,
+#event-18-12-view .admin-panel {
+  background: #ffffff;
+  border-radius: 14px;
+  padding: 24px;
+  margin-bottom: 24px;
+  box-shadow: 0 4px 18px rgba(0,0,0,0.07);
+}
+
+#event-18-12-view .section-kicker {
+  color: #8b1e2d;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+#event-18-12-view label {
+  display: block;
+  margin: 14px 0 7px;
+  font-weight: 700;
+}
+
+#event-18-12-view select,
+#event-18-12-view input {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d7c5c5;
+  border-radius: 8px;
+  font-size: 16px;
+  background: #ffffff;
+}
+
+#event-18-12-view button {
+  cursor: pointer;
+}
+
+#event-18-12-view button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+#event-18-12-view .primary-button {
+  width: 100%;
+  margin-top: 20px;
+  padding: 15px;
+  border: none;
+  border-radius: 8px;
+  background: #8b1e2d;
+  color: white;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+#event-18-12-view .primary-button:hover:not(:disabled) {
+  background: #651321;
+}
+
+#event-18-12-view .result-card {
+  margin-top: 22px;
+  padding: 24px;
+  text-align: center;
+  background: #fff3dc;
+  border: 2px solid #d6a64b;
+  border-radius: 12px;
+}
+
+#event-18-12-view .result-card span,
+#event-18-12-view .result-card strong,
+#event-18-12-view .result-card b {
+  display: block;
+  margin: 8px;
+}
+
+#event-18-12-view .result-card strong {
+  font-size: 25px;
+}
+
+#event-18-12-view .result-card b {
+  font-size: 48px;
+  color: #8b1e2d;
+}
+
+#event-18-12-view .message {
+  margin-top: 14px;
+  text-align: center;
+  font-weight: 600;
+}
+
+#event-18-12-view .grade-results {
+  margin: 20px 0;
+}
+
+#event-18-12-view .grade-results h3 {
+  color: #8b1e2d;
+  margin-bottom: 10px;
+}
+
+#event-18-12-view .table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+#event-18-12-view table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+#event-18-12-view th,
+#event-18-12-view td {
+  padding: 11px;
+  border: 1px solid #eadede;
+  text-align: center;
+}
+
+#event-18-12-view th {
+  background: #8b1e2d;
+  color: white;
+}
+
+#event-18-12-view .status-done {
+  color: #16834a;
+  font-weight: 700;
+}
+
+#event-18-12-view .empty {
+  color: #777777;
+  padding: 18px;
+}
+
+#event-18-12-view .table-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+#event-18-12-view .secondary-button {
+  padding: 11px 20px;
+  border: 1px solid #8b1e2d;
+  border-radius: 8px;
+  background: white;
+  color: #8b1e2d;
+  font-weight: 700;
+}
+
+#event-18-12-view .secondary-button:hover {
+  background: #8b1e2d;
+  color: white;
+}
+
+#event-18-12-view .admin-panel {
+  border: 1px dashed #b78b8b;
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .event-switch {
+    gap: 8px;
+  }
+
+  .event-switch-button {
+    width: 100%;
+    padding: 11px;
+  }
+
+  #event-18-12-view .hero {
+    padding: 32px 14px;
+  }
+
+  #event-18-12-view .draw-panel,
+  #event-18-12-view .results-panel,
+  #event-18-12-view .admin-panel {
+    padding: 16px;
+  }
+
+  #event-18-12-view .result-card b {
+    font-size: 38px;
+  }
+}
