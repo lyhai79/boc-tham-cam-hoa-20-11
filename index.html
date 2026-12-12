@@ -8,6 +8,14 @@
 </head>
 <body>
   <div id="app">
+    <nav class="event-switch">
+  <button id="event-20-11" class="event-switch-button active">
+    HỘI THI CẮM HOA 20/11
+  </button>
+  <button id="event-18-12" class="event-switch-button">
+    TRÒ CHƠI DÂN GIAN 18/12
+  </button>
+</nav>
     <header class="hero">
      <div class="eyebrow" id="hero-school-name">TRƯỜNG THCS QUỲNH PHÚ 1</div>
 <h1 id="hero-event-title">HỘI THI CẮM HOA NGHỆ THUẬT</h1>
@@ -17,6 +25,81 @@
 <h2 id="hero-draw-title">BỐC THĂM THỨ TỰ THAM GIA</h2>
 <p class="hero-note" id="hero-draw-note">Tôn sư trọng đạo · Tri ân thầy cô</p>
     </header>
+
+<section id="event-18-12-view" class="hidden">
+  <header class="hero">
+    <div class="eyebrow">TRƯỜNG THCS QUỲNH PHÚ 1</div>
+    <h1>HỘI THI TRÒ CHƠI DÂN GIAN</h1>
+    <p class="subtitle">
+      CHÀO MỪNG KỶ NIỆM 82 NĂM NGÀY THÀNH LẬP
+      QUÂN ĐỘI NHÂN DÂN VIỆT NAM
+    </p>
+    <div class="date">18 · 12</div>
+    <div class="hero-rule"></div>
+    <h2>BỐC THĂM THỨ TỰ THAM GIA</h2>
+    <p class="hero-note">Đoàn kết · Vui khỏe · An toàn</p>
+  </header>
+
+  <div class="container">
+    <section class="draw-panel">
+      <div class="section-kicker">🏆 KHU VỰC BỐC THĂM 🏆</div>
+
+      <label for="grade-select-18">Chọn khối</label>
+      <select id="grade-select-18">
+        <option value="">-- Chọn khối --</option>
+        <option value="6">Khối 6</option>
+        <option value="7">Khối 7</option>
+        <option value="8">Khối 8</option>
+        <option value="9">Khối 9</option>
+      </select>
+
+      <label for="class-select-18">Chọn lớp</label>
+      <select id="class-select-18" disabled>
+        <option value="">-- Chọn lớp --</option>
+      </select>
+
+      <label for="class-code-18">Mã bốc thăm của lớp</label>
+      <input id="class-code-18" type="password"
+        placeholder="Nhập mã bốc thăm">
+
+      <button id="draw-button-18" class="primary-button" disabled>
+        🎟 BỐC THĂM NGAY
+      </button>
+
+      <div id="result-card-18" class="result-card hidden">
+        <span>KẾT QUẢ BỐC THĂM</span>
+        <strong id="result-class-18"></strong>
+        <b id="result-number-18"></b>
+        <small>Chúc mừng lớp đã có số thứ tự tham gia!</small>
+      </div>
+
+      <div id="message-18" class="message" role="status"></div>
+    </section>
+
+    <section class="results-panel">
+      <div class="section-kicker">KẾT QUẢ TRỰC TUYẾN</div>
+      <h3>Danh sách thứ tự tham gia theo khối</h3>
+      <div id="results-18"></div>
+
+      <div class="table-actions">
+        <button id="export-button-18" class="secondary-button">
+          Xuất CSV
+        </button>
+        <button id="print-button-18" class="secondary-button">
+          In danh sách
+        </button>
+      </div>
+    </section>
+
+    <section class="admin-panel">
+      <h3>KHU VỰC QUẢN TRỊ HỘI THI 18/12</h3>
+      <p id="status-18">Đang tải trạng thái...</p>
+      <button id="lock-button-18" class="secondary-button">
+        Khóa / mở bốc thăm
+      </button>
+    </section>
+  </div>
+</section>
 
     <main class="container">
       <div id="setup-warning" class="notice hidden"></div>
