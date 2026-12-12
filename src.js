@@ -153,12 +153,12 @@ async function loadEventContent() {
   $("edit-event-date").value = data.event_date || "";
   $("edit-draw-title").value = data.draw_title || "";
   $("edit-draw-note").value = data.draw_note || "";
-  $("#hero-school-name").textContent = data.school_name || "";
-$("#hero-event-title").textContent = data.event_title || "";
-$("#hero-welcome-text").textContent = data.welcome_text || "";
-$("#hero-event-date").textContent = data.event_date || "";
-$("#hero-draw-title").textContent = data.draw_title || "";
-$("#hero-draw-note").textContent = data.draw_note || "";
+ $("hero-school-name").textContent = data.school_name || "";
+$("hero-event-title").textContent = data.event_title || "";
+$("hero-welcome-text").textContent = data.welcome_text || "";
+$("hero-event-date").textContent = data.event_date || "";
+$("hero-draw-title").textContent = data.draw_title || "";
+$("hero-draw-note").textContent = data.draw_note || "";
 }
 
 async function saveEventContent() {
