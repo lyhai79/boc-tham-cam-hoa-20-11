@@ -180,6 +180,12 @@ async function saveEventContent() {
   }
 
   message("Đã lưu nội dung hội thi thành công!", "success");
+   $("#hero-school-name").textContent = $("#edit-school-name").value.trim();
+  $("#hero-event-title").textContent = $("#edit-event-title").value.trim();
+  $("#hero-welcome-text").textContent = $("#edit-welcome-text").value.trim();
+  $("#hero-event-date").textContent = $("#edit-event-date").value.trim();
+  $("#hero-draw-title").textContent = $("#edit-draw-title").value.trim();
+  $("#hero-draw-note").textContent = $("#edit-draw-note").value.trim();
 }
 async function setLock() {
   const next = !isLocked;
