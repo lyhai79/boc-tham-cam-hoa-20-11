@@ -230,6 +230,38 @@ async function setLock18() {
     ? "Đã khóa bốc thăm hội thi 18/12."
     : "Đã mở bốc thăm hội thi 18/12.";
 }
+// ===== ĐẶT LẠI KẾT QUẢ HỘI THI 18/12 =====
+async function resetDraws18() {
+  if (!isAdmin) {
+    $("message-18").textContent =
+      "Vui lòng đăng nhập tài khoản quản trị tại hội thi 20/11 trước.";
+    return;
+  }
+
+  const ok = confirm(
+    "CẢNH BÁO: Bạn có chắc chắn muốn xóa TOÀN BỘ kết quả bốc thăm hội thi 18/12? Thao tác này không thể hoàn tác."
+  );
+
+  if (!ok) return;
+
+  const { error } = await supabase.rpc(
+    "admin_reset_draws_2026_12_18"
+  );
+
+  if (error) {
+    $("message-18").textContent =
+      "Không thể đặt lại kết quả: " + error.message;
+    return;
+  }
+
+  $("result-card-18").classList.add("hidden");
+
+  await loadState18();
+  render18();
+
+  $("message-18").textContent =
+    "Đã xóa toàn bộ kết quả thử nghiệm hội thi 18/12. Các lớp có thể bốc thăm lại.";
+}
 async function resetDraws() {
   const ok = confirm("CẢNH BÁO: Bạn có chắc chắn muốn xóa toàn bộ kết quả bốc thăm của 28 lớp? Thao tác này không thể hoàn tác.");
   if (!ok) return;
@@ -535,6 +567,7 @@ $("login-button").addEventListener("click", loginAdmin);
 $("lock-button").addEventListener("click", setLock);
 $("lock-button-18").addEventListener("click", setLock18);
 $("reset-button").addEventListener("click", resetDraws);
+$("reset-button-18").addEventListener("click", resetDraws18);
 $("logout-button").addEventListener("click", async () => {
   await supabase.auth.signOut();
   isAdmin = false;
